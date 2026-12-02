@@ -5,6 +5,7 @@ import json
 import os
 import subprocess
 import tempfile
+import time
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -22,7 +23,16 @@ def atomic_json(path: Path, data) -> None:
             json.dump(data, stream, indent=2, allow_nan=False)
             stream.flush()
             os.fsync(stream.fileno())
-        os.replace(name, path)
+        for attempt in range(8):
+            try:
+                os.replace(name, path)
+                break
+            except PermissionError as exc:
+                # Windows readers/scanners can briefly deny atomic replacement.
+                # Keep the old pointer intact; never fall back to a partial write.
+                if getattr(exc, "winerror", None) not in {5, 32, 33} or attempt == 7:
+                    raise
+                time.sleep(min(0.02 * 2**attempt, 0.25))
     finally:
         Path(name).unlink(missing_ok=True)
 
