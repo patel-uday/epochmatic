@@ -15,7 +15,7 @@ import tempfile
 import urllib.request
 import venv
 
-VERSION = "0.1.0a5"
+VERSION = "0.1.0a6"
 WHEEL = f"epochmatic-{VERSION}-py3-none-any.whl"
 RELEASE = f"https://github.com/patel-uday/epochmatic/releases/download/v{VERSION}"
 
