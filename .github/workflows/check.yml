@@ -1,8 +1,23 @@
-name: Package build
+name: Checks
 on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  recovery:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.11', '3.12']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e . pytest ruff
+      - run: python -m pytest -q tests
+      - run: python -m ruff check src tests --select E4,E7,E9,F,B --line-length 110
   package:
     runs-on: ubuntu-latest
     steps:

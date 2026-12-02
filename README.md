@@ -1,8 +1,10 @@
 # Epochmatic
 
-**Your GPU session ends. Pick up from your last checkpoint.**
+**Your GPU session dies. Your training doesn't have to.**
 
-Use more of the GPU time you already have. Plan, launch, and resume supported training across **Kaggle, Modal, Colab, and local hardware**, from your terminal or an AI assistant. One account per provider, official APIs and SDKs.
+Long runs can outlast a free-tier session. Epochmatic splits supported training at checkpoint boundaries and resumes it in the next session, on another provider, or on your own machine—so you can continue instead of starting over.
+
+**Kaggle · Modal · Colab · local.** One account per provider, official APIs and SDKs. Control it from your terminal or an AI assistant.
 
 [![PyPI](https://img.shields.io/pypi/v/epochmatic?color=3775A9)](https://pypi.org/project/epochmatic/)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB)](https://pypi.org/project/epochmatic/)
@@ -10,9 +12,9 @@ Use more of the GPU time you already have. Plan, launch, and resume supported tr
 [![Build](https://github.com/patel-uday/epochmatic/actions/workflows/check.yml/badge.svg)](https://github.com/patel-uday/epochmatic/actions/workflows/check.yml)
 [![MCP](https://img.shields.io/badge/MCP-compatible-635BFF)](#use-it-from-an-ai-agent)
 
-![Real local CPU recovery after a forced worker kill](docs/demo.gif)
+![Forced worker kill, then resume from the last committed checkpoint](docs/demo.gif)
 
-*Real local CPU execution: the worker process tree is forcibly killed, then a new segment resumes from a checkpoint already copied to the controller. This is local recovery, not a live cloud handoff. [Demo details](docs/DEMO.md).*
+*A worker is killed mid-run, then a new segment resumes from the last committed checkpoint. Recorded on local CPU for reproducibility, using the checkpoint protocol shared by the provider adapters. [What's verified](#what-is-verified) · [Demo details](docs/DEMO.md).*
 
 ## Why Epochmatic?
 
@@ -22,8 +24,6 @@ Free and credit-funded GPUs arrive in limited sessions. A session ending should 
 - **Resume:** validate checkpoint hashes and code identity before restoring supported training state.
 - **Chain:** continue a job on the next eligible provider at a checkpoint boundary, or wait for capacity.
 - **Parallelize:** submit independent jobs through CLI or MCP; shared reservations prevent managed jobs from claiming the same capacity.
-
-**Experimental alpha.** Local recovery and Kaggle GPU execution have been exercised. The [verification table](#what-is-verified) separates those results from paths still needing live testing.
 
 ## Install
 
@@ -48,6 +48,8 @@ python -c "import urllib.request;exec(urllib.request.urlopen('https://raw.github
 Use `python3` where appropriate. This runs the pinned installer and checks the wheel against the release's published checksum. [Inspect the installer](bootstrap.py) first. Add the printed launcher directory to `PATH` if needed.
 
 </details>
+
+**Experimental alpha:** local recovery and Kaggle GPU execution are verified; see [what's verified](#what-is-verified) for each execution path.
 
 ## Quickstart
 
@@ -75,7 +77,7 @@ Request a checkpoint chain:
 epochmatic run train.py --chain kaggle,modal --segment-seconds 36000
 ```
 
-Eligible providers rotate at boundaries. Without `--chain`, automatic jobs replan at boundaries. Unknown or exhausted capacity can leave jobs waiting; no fixed number of free hours is promised.
+Eligible providers rotate at boundaries. Without `--chain`, automatic jobs replan at boundaries.
 
 Submit independent jobs with separate `run` commands, or MCP's `plan_trainings` and `start_trainings` batch tools. Kaggle defaults to two managed slots when your account and allocation permit.
 
@@ -120,14 +122,15 @@ Import the generated `mcp.json`, or configure your client to launch `epochmatic 
 | Local | Local subprocess | Your CPU/GPU; electricity or hosting may cost |
 | Colab | Experimental official CLI | Capacity/reset shown as unknown; explicit eligibility/configuration required |
 
-One account per provider; no account pooling or limit evasion. Official tooling does not remove usage restrictions. The [provider guide](docs/PROVIDERS.md) explains setup, quota bars, cancellation, and Colab eligibility.
+One account per provider. The [provider guide](docs/PROVIDERS.md) explains setup, quota bars, cancellation, and Colab eligibility.
 
 ## What is verified
 
 | Path | Evidence |
 | --- | --- |
 | Local recovery after a forced worker kill | Real CPU demo above; final result checked |
-| Local boundaries, pause/resume, concurrent jobs, MCP handshake | Private automated checks |
+| Forced-kill recovery, checkpoint integrity, simulated provider chain | [Public CPU-only tests](tests/test_resume_integrity.py), run in CI |
+| Local pause/resume, concurrent jobs, MCP handshake | Additional private automated checks |
 | Kaggle GPU execution | Real T4 training and artifact collection |
 | Kaggle to local GPU resume | Operator-assisted transfer; resumed weights matched an uninterrupted baseline within floating-point tolerance |
 | Provider-chain scheduling and checkpoint handoff | Automated simulation using local workers |
@@ -136,9 +139,13 @@ One account per provider; no account pooling or limit evasion. Official tooling 
 
 The local demo's date and reproducible steps are in [Demo details](docs/DEMO.md). Simulated providers do not establish live cloud reliability.
 
+To run the public recovery checks from a checkout: `pip install -e . pytest`, then `python -m pytest -q tests`. They use isolated temporary state and require no cloud credentials or GPU.
+
 ## Limits and direction
 
 The controller must stay online to schedule the next segment. Plans use current known capacity and runtime estimates; they do not guarantee globally optimal schedules, quota resets, or GPU availability. There is no automatic paid fallback. Modal requires a separately verified provider spending limit; estimates alone cannot enforce a billing cap.
+
+Jobs wait when eligible capacity is exhausted or unknown. Follow each provider's usage restrictions; account pooling and limit evasion are not supported.
 
 Cancellation may require a dashboard action. Only run trusted code and restore your own checkpoints: PyTorch checkpoints can contain executable data.
 
