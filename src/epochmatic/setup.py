@@ -69,7 +69,14 @@ def install_extra(extra):
     }
     if extra not in dependencies:
         raise ValueError("Unknown optional integration")
-    subprocess.run([sys.executable, "-m", "pip", "install", *dependencies[extra]], check=True)
+    # uv-managed tool environments may omit pip; use uv's installer in that case.
+    import importlib.util
+
+    if importlib.util.find_spec("pip") is None and shutil.which("uv"):
+        args = [shutil.which("uv"), "pip", "install", "--python", sys.executable, *dependencies[extra]]
+    else:
+        args = [sys.executable, "-m", "pip", "install", *dependencies[extra]]
+    subprocess.run(args, check=True)
 
 
 def configure_provider(name, pcfg, *, auth, install):

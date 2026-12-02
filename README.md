@@ -15,29 +15,30 @@ Checkpoint-aware training across your GPU accounts, controlled from the terminal
 
 ## Install
 
-Python **3.11+**. Run on a computer or server that stays online.
+With [uv installed](https://docs.astral.sh/uv/getting-started/installation/), run:
 
 ```bash
-python -m pip install "epochmatic[all]==0.1.0a4"
-epochmatic init --install-providers
+uvx epochmatic
 ```
+
+This installs a persistent copy with all integrations and opens guided setup. It does not leave your controller or MCP configuration tied to uv's disposable cache. Run it on a computer or server that stays online. If you previously installed an older alpha with uv, use `uvx epochmatic@latest` to refresh.
 
 Keyboard menus guide provider selection, official authentication, and local/Google Drive storage. Credentials stay in provider stores. Storage and compute are independent; Drive backup also works with local CPU jobs.
 
 <details>
-<summary>Prefer uv, or a single-command installer?</summary>
+<summary>Already using pip, or don’t have uv?</summary>
 
-With [uv](https://docs.astral.sh/uv/), install into a managed tool environment:
+With Python **3.11+** and a virtual environment:
 
 ```bash
-uv tool install "epochmatic[all]==0.1.0a4"
+python -m pip install "epochmatic[all]==0.1.0a5"
 epochmatic init --install-providers
 ```
 
 Without uv, this command downloads the pinned installer, checks the release wheel's published checksum, installs into an isolated environment, and opens setup:
 
 ```bash
-python -c "import urllib.request;exec(urllib.request.urlopen('https://raw.githubusercontent.com/patel-uday/epochmatic/v0.1.0a4/bootstrap.py').read())"
+python -c "import urllib.request;exec(urllib.request.urlopen('https://raw.githubusercontent.com/patel-uday/epochmatic/v0.1.0a5/bootstrap.py').read())"
 ```
 
 Use `python3` where Python is named `python3`. You can [inspect the installer](bootstrap.py) first. Add the printed launcher directory to `PATH` if needed.

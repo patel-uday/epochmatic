@@ -21,10 +21,31 @@ from .ui import console, job_view, quota_table
 from .util import read_json
 
 app = typer.Typer(
-    no_args_is_help=True,
+    no_args_is_help=False,
     pretty_exceptions_enable=False,
     help="Epochmatic — persistent, resumable training on your own provider accounts.",
 )
+
+
+@app.callback(invoke_without_command=True)
+def entry(ctx: typer.Context):
+    """Start setup with no arguments, or choose a command below."""
+    if ctx.invoked_subcommand is None:
+        setup_command()
+
+
+@app.command("setup")
+def setup_command(
+    prefix: Path | None = None,
+    providers: str | None = None,
+    storage: str | None = None,
+    auth: bool = True,
+    no_setup: bool = False,
+):
+    """Install a persistent copy with all integrations, then open guided setup."""
+    from .quickstart import install
+
+    install(prefix, providers=providers, storage=storage, auth=auth, no_setup=no_setup)
 
 
 def emit(value):
