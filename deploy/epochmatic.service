@@ -1,0 +1,15 @@
+[Unit]
+Description=Epochmatic training controller
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Replace with the actual absolute executable path printed by install.py.
+ExecStart=%h/.local/share/epochmatic-install/venv/bin/epochmatic controller
+Restart=on-failure
+RestartSec=10
+UMask=0077
+
+[Install]
+WantedBy=default.target

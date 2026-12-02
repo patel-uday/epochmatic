@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "epochmatic"
+version = "0.1.0a4"
+description = "A persistent, agent-friendly controller for resumable training across GPU providers."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+classifiers = ["Development Status :: 3 - Alpha", "Environment :: Console", "Programming Language :: Python :: 3", "Operating System :: OS Independent", "Topic :: Scientific/Engineering :: Artificial Intelligence"]
+dependencies = ["typer>=0.15,<1", "rich>=13,<15", "platformdirs>=4,<5", "filelock>=3,<4", "psutil>=6,<8", "questionary>=2,<3"]
+
+[project.urls]
+Homepage = "https://github.com/patel-uday/epochmatic"
+Repository = "https://github.com/patel-uday/epochmatic"
+Issues = "https://github.com/patel-uday/epochmatic/issues"
+Documentation = "https://github.com/patel-uday/epochmatic#readme"
+
+[project.optional-dependencies]
+cloud = ["kaggle>=2.2,<3", "six>=1.16,<2", "modal>=1.6,<2"]
+colab = ["google-colab-cli>=0.8,<1; sys_platform != 'win32' and python_version >= '3.12'"]
+notebook = ["nbclient>=0.10,<1", "nbformat>=5,<6", "ipykernel>=6,<8"]
+mcp = ["mcp>=1.10,<2"]
+all = ["epochmatic[cloud,notebook,mcp]"]
+
+[project.scripts]
+epochmatic = "epochmatic.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/epochmatic"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/epochmatic", "examples", "deploy", "pyproject.toml", "README.md", "LICENSE", "install.py", "bootstrap.py"]
+
